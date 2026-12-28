@@ -26,7 +26,7 @@ function Invoke-PollenCheck {
         return ($log -split '\r?\n' | Where-Object { $_ -match '^FAIL ' } | Select-Object -First 1)
     }
     if ($code -ne 0 -or $log -notmatch $Expected) { throw "Unexpected result. Exit $code $log" }
-    $log -split '\r?\n' | Where-Object { $_ -match '^(RULES|GRAPH|INPUT   )' }
+    $log -split '\r?\n' | Where-Object { $_ -match '^(RULES|GRAPH|INPUT   |OFFER |GATES |PATHS )' }
 }
 foreach ($file in 'art.gd','meadow.gd','routes.gd','main.tscn') {
     $a = (Get-FileHash -LiteralPath (Join-Path $starter $file)).Hash
@@ -39,9 +39,20 @@ if ((Test-Path (Join-Path $starter 'checks')) -or (Test-Path (Join-Path $starter
 Invoke-PollenCheck $starter '' 'Godot Engine'
 Invoke-PollenCheck $solution '' 'Godot Engine'
 'PASS two project starts and shared assets'
-Invoke-PollenCheck $solution 'rules' 'RULES\s+298 / 298\s+failures=0'
-Invoke-PollenCheck $solution 'graph' 'GRAPH\s+states=245 inputs=980 blocked=434 no_hint=139 failures=0'
-Invoke-PollenCheck $solution 'play' 'INPUT\s+(24 / 24|26 / 26)\s+failures=0'
+Invoke-PollenCheck $solution 'rules' 'RULES\s+640 / 640\s+failures=0'
+Invoke-PollenCheck $solution 'graph' 'GRAPH\s+states=655 inputs=2620 blocked=1093 no_hint=445 failures=0'
+Invoke-PollenCheck $solution 'play' 'INPUT\s+(45 / 45|47 / 47)\s+failures=0'
+Invoke-PollenCheck $solution 'offer' 'OFFER\s+(918 / 918|919 / 919) failures=0'
+Invoke-PollenCheck $solution 'gates' 'GATES\s+99 / 99 failures=0'
+Invoke-PollenCheck $solution 'diversity' 'PATHS\s+448 / 448 unique=24 failures=0'
+$profileId = 'qa_' + [guid]::NewGuid().ToString('N')
+foreach ($stage in 'write','resume','recover','mirror','chapter') {
+    $params = @('--headless','--path',$solution,'--script','res://checks/save.gd','--quit-after','75','--',$profileId,$stage)
+    if ($stage -eq 'chapter') { $params += '--advanced' }
+    $log = (& $engine @params 2>&1 | Out-String)
+    if ($LASTEXITCODE -ne 0 -or $log -match 'ERROR:|WARNING:|Parse Error:|Failed to load' -or $log -notmatch ("SAVE " + $stage + ' ([1-9][0-9]*) / \1 failures=0')) { throw "Save verification failed $stage $log" }
+    $log -split '\r?\n' | Where-Object { $_ -match '^SAVE ' }
+}
 'PASS all positive suites'
 if ($MutationsAt) {
     if (Test-Path -LiteralPath $MutationsAt) { throw 'Choose a new empty destination name for mutations' }
@@ -56,7 +67,12 @@ if ($MutationsAt) {
         @('order','mail.gd','if glyph == str(done + 1):','if glyph in "1234":','graph'),
         @('undo','mail.gd','stamped = before[1]','stamped = 0','play'),
         @('diagonal','main.gd','if delta.x != 0 and delta.y == 0:','if delta.x != 0:','play'),
-        @('hint-budget','mail.gd','if item[2].length() >= left:','if item[2].length() > left:','graph')
+        @('hint-budget','mail.gd','if item[2].length() >= left:','if item[2].length() > left:','graph'),
+        @('no-gate','mail.gd','at = gates[at]','at = at + Vector2i.ZERO','gates'),
+        @('no-turn','mail.gd','(ROTORS.find(glyph)+done)%4','ROTORS.find(glyph)%4','gates'),
+        @('free-undo','mail.gd','undo_left -= 1','undo_left -= 0','rules'),
+        @('single-path','mail.gd','if costs.get(key,depth)<depth:','if costs.get(key,depth+1)<=depth:','diversity'),
+        @('repeat-hint','main.gd','and not found[mail.level].has(key):','and true:','diversity')
     )
     foreach ($case in $examples) {
         $where = Join-Path $root.FullName $case[0]
@@ -68,5 +84,5 @@ if ($MutationsAt) {
         $why = Invoke-PollenCheck $where $case[4] 'failures=[1-9]' $true
         "REJECTED $($case[0])  $why"
     }
-    'PASS 6/6 mutations correctly rejected'
+    'PASS 11/11 mutations correctly rejected'
 }

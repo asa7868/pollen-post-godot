@@ -30,7 +30,13 @@ def simulate(board, state, command, required):
             break
         if piece == "H" and picked == required:
             break
-        speed = DEFLECT.get(piece,speed)
+        if piece=="O":
+            gates=[i for i,c in enumerate(board) if c=="O"]
+            pos=gates[1] if pos==gates[0] else gates[0]
+        elif piece in "abcd":
+            speed=(-7,1,7,-1)[("abcd".index(piece)+picked)%4]
+        else:
+            speed = DEFLECT.get(piece,speed)
     else:
         return None
     return None if state==(pos,picked) else (pos,picked)
@@ -71,7 +77,20 @@ def states(board,budget):
             if parent not in dist:
                 dist[parent]=1+dist[child]
                 todo.append(parent)
-    assert len(path[goal])<=budget and count[goal]==1
+    assert len(path[goal])<=budget
+    def paths_from(v):
+        if v==goal:
+            yield ()
+            return
+        for w in set(edges[v]):
+            if dist.get(w,999)==dist[v]-1:
+                for rest in paths_from(w):
+                    yield (w[0],)+rest
+    signatures=set(paths_from(initial))
+    if "O" in board:
+        assert len(signatures)>=2 and len(path[goal])==budget
+    else:
+        assert count[goal]==len(signatures)==1
     cases=[]
     for state,via in path.items():
         if len(via)>=budget or state==goal: continue
@@ -84,15 +103,15 @@ def states(board,budget):
                 end = "sent" if dest==goal else ("empty" if len(via)+1==budget else "flying")
                 choices.append([*dest,end])
         cases.append([via,*state,cost if cost<=budget-len(via) else 0,choices])
-    print(f"{path[goal]:12s} shortest={dist[initial]:2d} unique=yes   positions={len(cases):3d}   edges={4*len(cases):3d}")
+    print(f"{path[goal]:15s} shortest={dist[initial]:2d} paths={len(signatures):2d}   positions={len(cases):3d}   edges={4*len(cases):3d}")
     return cases
 
 def generate():
     source=SOURCE.read_text(encoding="utf-8")
     # Extract only stamp budgets and fixed-width layout literals.
-    rows=re.findall(r'"([.BH#1234<>^v]{7})"',source)
+    rows=re.findall(r'"([.BOHabcd#1234<>^v]{7})"',source)
     budgets=[int(i) for i in re.findall(r'",\s*(\d+),\s*\[',source)]
-    assert len(budgets)==8 and len(rows)==48
+    assert len(budgets)==16 and len(rows)==96
     data=[states("".join(rows[n*6:n*6+6]),cap) for n,cap in enumerate(budgets)]
     total=sum(map(len,data))
     print("TOTAL",total,"decision states /",4*total,"directed input checks")

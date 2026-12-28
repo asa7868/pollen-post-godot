@@ -1,0 +1,66 @@
+[
+  {
+    "count": 4,
+    "solutions": [
+      "RULDLURUL",
+      "RRDLDURUL",
+      "RULDLRURL",
+      "RRDLDRURL"
+    ]
+  },
+  {
+    "count": 4,
+    "solutions": [
+      "RDUDRULDLL",
+      "DRUDRULDLL",
+      "RDUDRDLURL",
+      "DRUDRDLURL"
+    ]
+  },
+  {
+    "count": 3,
+    "solutions": [
+      "RDDRULDRDRD",
+      "RDDRRDLLDRD",
+      "RDDRLURLDRD"
+    ]
+  },
+  {
+    "count": 2,
+    "solutions": [
+      "RDUULUDRDLDR",
+      "RDUULUDRLURU"
+    ]
+  },
+  {
+    "count": 4,
+    "solutions": [
+      "RUUURURLDRDL",
+      "RUUDRURLDRDL",
+      "RUUURURLLRUL",
+      "RUUDRURLLRUL"
+    ]
+  },
+  {
+    "count": 3,
+    "solutions": [
+      "RULULDURDRRUL",
+      "RLLULDURDRRUL",
+      "RLULURURDRRUL"
+    ]
+  },
+  {
+    "count": 2,
+    "solutions": [
+      "DUDRRDULRLULDL",
+      "DUDRRDULLURDRL"
+    ]
+  },
+  {
+    "count": 2,
+    "solutions": [
+      "RULDLLUDDRULDLD",
+      "ULDRULUDDRULDLD"
+    ]
+  }
+]

@@ -34,6 +34,6 @@ func _draw():
 	middle(Vector2(1090,230),entry[0] if cn else entry[1],39,INK,360)
 	bee(Vector2(1090,348),2.15)
 	middle(Vector2(1090,504),lang("起始工程 · 仅供查看地图","Map viewer only"),23,MINT,380)
-	middle(Vector2(1090,563),lang("用左右键切换关卡，L 切换语言。","Left / Right: layouts. L: language."),19,INK,390)
+	middle(Vector2(1090,563),lang("左右键浏览 16 关，L 切换语言。","Left / Right: 16 layouts. L: language."),19,INK,390)
 	middle(Vector2(1090,599),lang("需要根据 BRIEF.md 实现投递规则。","Implement flight rules per BRIEF.md."),19,INK,390)
 	middle(Vector2(1090,682),lang("邮票 %d    /    花朵 %d","Stamps %d    /    Blooms %d") % [entry[2],count],21,SKY_INK,380)
